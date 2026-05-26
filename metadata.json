@@ -1,0 +1,6 @@
+{
+  "name": "Minimalist Personal Portfolio",
+  "description": "A premium, minimalist digital portfolio with interactive project categorization, professional timeline, and clean contact channels, designed in an elegant dark theme inspired by Swiss editorial layouts.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

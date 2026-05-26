@@ -1,0 +1,21 @@
+/**
+ * 作品滚动栏图片列表
+ *
+ * 使用方法（推荐）：
+ * 1) 把图片放到：public/assets/gallery/
+ * 2) 在下面数组里填写路径，例如："/assets/gallery/01.jpg"
+ *
+ * 说明：
+ * - 也可以直接填 http(s) 外链
+ * - 列表为空时，会自动回退展示「作品」卡片里的项目封面图
+ */
+export const GALLERY_IMAGES: string[] = [
+  "/assets/gallery/01.jpg",
+  "/assets/gallery/02.jpg",
+  "/assets/gallery/03.jpg",
+  "/assets/gallery/04.jpg",
+  "/assets/gallery/05.jpg",
+  "/assets/gallery/06.jpg",
+  "/assets/gallery/07.jpg",
+  "/assets/gallery/08.jpg",
+];
