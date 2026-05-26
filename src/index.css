@@ -57,7 +57,7 @@ body {
   width: max-content;
   gap: 18px;
   padding: 8px 0;
-  animation: marquee-scroll 30s linear infinite;
+  animation: marquee-scroll 70s linear infinite;
   will-change: transform;
 }
 

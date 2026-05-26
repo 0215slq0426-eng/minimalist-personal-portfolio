@@ -1,9 +1,10 @@
 /**
- * 自动滚动作品图片栏（Marquee）
- * - 鼠标悬停暂停滚动
- * - 适用于展示作品图集/海报墙/项目快照
+ * 其他作品图集（静态挂画墙）
+ * - 静态展示：避免滚动时图片来不及加载
+ * - 中线对齐：每张图以统一高度呈现，横向排布像“挂画”
+ * - 顺序可打乱：用稳定的“伪随机”排序追求美感（每次刷新顺序保持一致）
  */
-import React from 'react';
+import React, { useMemo } from 'react';
 
 interface AutoScrollGalleryProps {
   images: string[];
@@ -18,8 +19,15 @@ export default function AutoScrollGallery({
 }: AutoScrollGalleryProps) {
   if (!images || images.length === 0) return null;
 
-  // 复制一份用于无缝循环
-  const loopImages = [...images, ...images];
+  const arrangedImages = useMemo(() => {
+    // 稳定 hash：保证“打乱但固定”
+    const hash = (s: string) => {
+      let h = 0;
+      for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
+      return h;
+    };
+    return [...images].sort((a, b) => hash(a) - hash(b));
+  }, [images]);
 
   return (
     <section className="mx-auto max-w-7xl px-6 py-16 border-t border-neutral-900" id="gallery-strip">
@@ -37,25 +45,28 @@ export default function AutoScrollGallery({
         )}
       </div>
 
-      <div className="marquee" aria-label="作品图片滚动栏">
-        <div className="marquee__track">
-          {loopImages.map((src, idx) => (
-            <div
-              key={`${src}-${idx}`}
-              className="marquee__item relative border border-neutral-900 bg-neutral-950 rounded-sm overflow-hidden flex items-center justify-center p-2"
-            >
-              <img
-                src={src}
-                alt={`作品图集 ${idx + 1}`}
-                referrerPolicy="no-referrer"
-                className="h-full w-full object-contain transition-all duration-700"
-                loading="lazy"
-              />
-              {/* 轻微网点肌理叠加（与整体风格一致） */}
-              <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(#1a1a1a_1px,transparent_1px)] [background-size:18px_18px] mix-blend-overlay opacity-25" />
-            </div>
-          ))}
-        </div>
+      {/* 静态挂画墙：横向排布、自动换行、每张图中线对齐 */}
+      <div
+        className="flex flex-wrap items-center justify-center gap-4 md:gap-5 lg:gap-6"
+        aria-label="其他作品图集（静态挂画墙）"
+      >
+        {arrangedImages.map((src, idx) => (
+          <figure
+            key={`${src}-${idx}`}
+            className="relative border border-neutral-900 bg-neutral-950 rounded-sm p-2 shadow-[0_12px_35px_rgba(0,0,0,0.35)] hover:-translate-y-0.5 transition-transform duration-300"
+          >
+            <img
+              src={src}
+              alt={`作品图集 ${idx + 1}`}
+              referrerPolicy="no-referrer"
+              loading="eager"
+              decoding="async"
+              className="block h-36 sm:h-40 md:h-44 lg:h-48 w-auto max-w-[86vw] object-contain"
+            />
+            {/* 轻微网点肌理叠加（与整体风格一致） */}
+            <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(#1a1a1a_1px,transparent_1px)] [background-size:18px_18px] mix-blend-overlay opacity-20" />
+          </figure>
+        ))}
       </div>
     </section>
   );
