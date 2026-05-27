@@ -13,9 +13,17 @@ interface HeaderProps {
   setActiveNav: (tab: string) => void;
   onOpenEditor: () => void;
   onScrollToSection: (elementId: string) => void;
+  showEditorControls?: boolean;
 }
 
-export default function Header({ profile, activeNav, setActiveNav, onOpenEditor, onScrollToSection }: HeaderProps) {
+export default function Header({
+  profile,
+  activeNav,
+  setActiveNav,
+  onOpenEditor,
+  onScrollToSection,
+  showEditorControls = true
+}: HeaderProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false);
 
   const navItems = [
@@ -69,15 +77,17 @@ export default function Header({ profile, activeNav, setActiveNav, onOpenEditor,
         {/* Right Action Gates */}
         <div className="hidden md:flex items-center gap-4" id="header-right-actions">
           {/* Customizer Slider Panel Toggle */}
-          <button
-            onClick={onOpenEditor}
-            className="group flex items-center gap-2 rounded-full border border-neutral-800 bg-neutral-950 px-3.5 py-1.5 font-mono text-[10px] uppercase tracking-widest text-neutral-400 hover:text-white hover:border-neutral-600 transition duration-300"
-            title="自定义资料信息"
-            id="editor-toggle-btn"
-          >
-            <Settings size={12} className="group-hover:rotate-45 transition-transform" />
-            <span>自定义</span>
-          </button>
+          {showEditorControls && (
+            <button
+              onClick={onOpenEditor}
+              className="group flex items-center gap-2 rounded-full border border-neutral-800 bg-neutral-950 px-3.5 py-1.5 font-mono text-[10px] uppercase tracking-widest text-neutral-400 hover:text-white hover:border-neutral-600 transition duration-300"
+              title="自定义资料信息"
+              id="editor-toggle-btn"
+            >
+              <Settings size={12} className="group-hover:rotate-45 transition-transform" />
+              <span>自定义</span>
+            </button>
+          )}
 
           {/* Grayscale Visual Indicator */}
           <div className="flex items-center text-neutral-500 p-2 border border-neutral-900 rounded-full" title="黑白主题已启用">
@@ -97,14 +107,16 @@ export default function Header({ profile, activeNav, setActiveNav, onOpenEditor,
         {/* Mobile Action Hub Button */}
         <div className="flex md:hidden items-center gap-2">
           {/* Customizer button on mobile directly */}
-          <button
-            onClick={onOpenEditor}
-            className="b-1 p-2 rounded bg-neutral-900 text-neutral-300 hover:text-white"
-            id="mobile-customize-btn"
-            title="自定义"
-          >
-            <Settings size={14} />
-          </button>
+          {showEditorControls && (
+            <button
+              onClick={onOpenEditor}
+              className="b-1 p-2 rounded bg-neutral-900 text-neutral-300 hover:text-white"
+              id="mobile-customize-btn"
+              title="自定义"
+            >
+              <Settings size={14} />
+            </button>
+          )}
 
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
@@ -131,16 +143,18 @@ export default function Header({ profile, activeNav, setActiveNav, onOpenEditor,
             </button>
           ))}
           <div className="pt-4 border-t border-neutral-900 flex flex-col gap-2.5">
-            <button
-              onClick={() => {
-                setMobileMenuOpen(false);
-                onOpenEditor();
-              }}
-              className="flex w-full items-center justify-between rounded bg-neutral-900 px-4 py-2.5 font-mono text-xs uppercase tracking-wider text-neutral-300"
-            >
-              <span>个人资料自定义</span>
-              <Settings size={12} />
-            </button>
+            {showEditorControls && (
+              <button
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  onOpenEditor();
+                }}
+                className="flex w-full items-center justify-between rounded bg-neutral-900 px-4 py-2.5 font-mono text-xs uppercase tracking-wider text-neutral-300"
+              >
+                <span>个人资料自定义</span>
+                <Settings size={12} />
+              </button>
+            )}
             <button
               onClick={() => handleNavClick('contact-section', '联系')}
               className="flex w-full items-center justify-between rounded bg-white px-4 py-2.5 font-display text-xs font-bold text-neutral-950"

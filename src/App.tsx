@@ -25,6 +25,7 @@ const LEGACY_AVATAR_REGEX = /images\.unsplash\.com\/photo-1544005313-94ddf0286df
 const LEGACY_WECHAT_QR_REGEX = /images\.unsplash\.com\/photo-1526304640581-d334cdbbf45e/i;
 const FIGJAM_URL = 'https://www.figma.com/board/tp7U97IdYiefGt666NzRKE/Untitled?node-id=0-1&t=GAHLOq5w7sFFPLA9-1';
 const WINDOWS_PATH_REGEX = /^[A-Za-z]:\\|^"[A-Za-z]:\\|^'[A-Za-z]:\\/;
+const EDITOR_FLAG_KEY = 'portfolio_editor_enabled_v1';
 const LEGACY_PROJECT_IMAGE_REPLACEMENTS: Array<{ test: RegExp; replaceWith: string }> = [
   {
     test: /images\.unsplash\.com\/photo-1460925895917-afdab827c52f/i,
@@ -71,6 +72,7 @@ export default function App() {
   const [activeNav, setActiveNav] = useState<string>('作品');
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
   const [isEditorOpen, setIsEditorOpen] = useState<boolean>(false);
+  const [showEditorControls, setShowEditorControls] = useState<boolean>(false);
   const [showScrollTop, setShowScrollTop] = useState<boolean>(false);
   
   // Interactive Local clock
@@ -78,6 +80,26 @@ export default function App() {
 
   // Load from LocalStorage
   useEffect(() => {
+    // 编辑器权限控制：
+    // - 默认：线上访客不可见
+    // - 仅你自己：在浏览器地址后加 ?editor=1 访问一次，即可在该浏览器永久开启
+    // - 关闭：加 ?editor=0 访问一次即可关闭
+    try {
+      const isLocal =
+        window.location.hostname === 'localhost' ||
+        window.location.hostname === '127.0.0.1';
+      const params = new URLSearchParams(window.location.search);
+      const toggle = params.get('editor');
+      if (toggle === '1') localStorage.setItem(EDITOR_FLAG_KEY, '1');
+      if (toggle === '0') localStorage.removeItem(EDITOR_FLAG_KEY);
+
+      const enabled = isLocal || localStorage.getItem(EDITOR_FLAG_KEY) === '1';
+      setShowEditorControls(enabled);
+      if (!enabled) setIsEditorOpen(false);
+    } catch {
+      // ignore
+    }
+
     try {
       const stored = localStorage.getItem(STORAGE_KEY);
       if (stored) {
@@ -278,13 +300,14 @@ export default function App() {
         activeNav={activeNav}
         setActiveNav={setActiveNav}
         onOpenEditor={() => setIsEditorOpen(true)}
+        showEditorControls={showEditorControls}
         onScrollToSection={handleScrollToSection}
       />
 
       <main className="relative pb-24">
         {/* Dynamic customized styling hints banner if changes made */}
         <AnimatePresence>
-          {isEditorOpen && (
+          {showEditorControls && isEditorOpen && (
             <motion.div
               initial={{ height: 0, opacity: 0 }}
               animate={{ height: 'auto', opacity: 1 }}
@@ -384,13 +407,15 @@ export default function App() {
       </footer>
 
       {/* Side Customization Drawer Controls */}
-      <LiveEditorPanel
-        data={portfolioData}
-        onChange={handlePortfolioUpdate}
-        onReset={handleResetToDefaults}
-        isOpen={isEditorOpen}
-        onClose={() => setIsEditorOpen(false)}
-      />
+      {showEditorControls && (
+        <LiveEditorPanel
+          data={portfolioData}
+          onChange={handlePortfolioUpdate}
+          onReset={handleResetToDefaults}
+          isOpen={isEditorOpen}
+          onClose={() => setIsEditorOpen(false)}
+        />
+      )}
 
       {/* Case Study Details Drawer Overlay */}
       <ProjectDetailsModal
@@ -401,17 +426,19 @@ export default function App() {
       {/* Floating Action Buttons Area (Top anchor + Edit hook) */}
       <div className="fixed bottom-6 right-6 z-40 flex flex-col gap-2">
         {/* Customize Trigger */}
-        <button
-          onClick={() => setIsEditorOpen(true)}
-          className="group relative flex h-11 w-11 items-center justify-center rounded-full bg-white text-neutral-950 shadow-xl border border-neutral-100 hover:bg-neutral-80 shadow-black/40 transition duration-300"
-          id="floating-editor-trigger"
-          title="个性化设置"
-        >
-          <Settings size={18} className="group-hover:rotate-90 transition-transform" />
-          <span className="absolute right-14 scale-0 group-hover:scale-100 transition-all origin-right bg-neutral-900 border border-neutral-800 text-neutral-100 text-[10px] uppercase font-mono tracking-widest px-2.5 py-1.5 rounded shadow-lg whitespace-nowrap">
-            个性化设置
-          </span>
-        </button>
+        {showEditorControls && (
+          <button
+            onClick={() => setIsEditorOpen(true)}
+            className="group relative flex h-11 w-11 items-center justify-center rounded-full bg-white text-neutral-950 shadow-xl border border-neutral-100 hover:bg-neutral-80 shadow-black/40 transition duration-300"
+            id="floating-editor-trigger"
+            title="个性化设置"
+          >
+            <Settings size={18} className="group-hover:rotate-90 transition-transform" />
+            <span className="absolute right-14 scale-0 group-hover:scale-100 transition-all origin-right bg-neutral-900 border border-neutral-800 text-neutral-100 text-[10px] uppercase font-mono tracking-widest px-2.5 py-1.5 rounded shadow-lg whitespace-nowrap">
+              个性化设置
+            </span>
+          </button>
+        )}
 
         {/* Scroll Top */}
         <AnimatePresence>
