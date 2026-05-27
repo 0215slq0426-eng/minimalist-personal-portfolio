@@ -67,12 +67,22 @@ export default function ProjectDetailsModal({ project, onClose }: ProjectDetails
 
           {/* Hero Image */}
           <div className="relative aspect-[16:9] w-full bg-neutral-955 overflow-hidden">
-            <img
-              src={project.imageUrl}
-              alt={project.title}
-              referrerPolicy="no-referrer"
-              className="h-full w-full object-cover sketch-effect group-hover:scale-105 transition-transform duration-700"
-            />
+            <picture>
+              {project.imageUrl?.startsWith('/assets/') && (
+                <source
+                  srcSet={project.imageUrl.replace(/\.(jpe?g|png)$/i, '.webp')}
+                  type="image/webp"
+                />
+              )}
+              <img
+                src={project.imageUrl}
+                alt={project.title}
+                referrerPolicy="no-referrer"
+                className="h-full w-full object-cover sketch-effect group-hover:scale-105 transition-transform duration-700"
+                decoding="async"
+                loading="eager"
+              />
+            </picture>
             <div className="absolute inset-0 bg-gradient-to-t from-neutral-900 via-transparent to-transparent opacity-80" />
           </div>
 

@@ -200,12 +200,22 @@ export default function ContactSection({ contact }: ContactSectionProps) {
               {/* QR Image with sketch/duotone frame */}
               <div className="flex flex-col items-center justify-center p-4 rounded-lg bg-neutral-950 border border-neutral-850">
                 <div className="relative h-44 w-44 bg-neutral-900 rounded overflow-hidden flex items-center justify-center border border-neutral-800">
-                  <img
-                    src={contact.wechatQrCode}
-                    alt="微信二维码"
-                    referrerPolicy="no-referrer"
-                    className="h-full w-full object-cover grayscale opacity-90 hover:grayscale-0 transition-all duration-300"
-                  />
+                  <picture>
+                    {contact.wechatQrCode?.startsWith('/assets/') && (
+                      <source
+                        srcSet={contact.wechatQrCode.replace(/\.(jpe?g|png)$/i, '.webp')}
+                        type="image/webp"
+                      />
+                    )}
+                    <img
+                      src={contact.wechatQrCode}
+                      alt="微信二维码"
+                      referrerPolicy="no-referrer"
+                      className="h-full w-full object-cover grayscale opacity-90 hover:grayscale-0 transition-all duration-300"
+                      decoding="async"
+                      loading="lazy"
+                    />
+                  </picture>
                   {/* Subtle target alignment grid overlay */}
                   <div className="absolute inset-2 border-2 border-neutral-100/10 pointer-events-none rounded border-dashed" />
                 </div>

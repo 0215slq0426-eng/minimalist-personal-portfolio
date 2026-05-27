@@ -26,12 +26,22 @@ export default function Hero({ profile, onScrollToWorks }: HeroProps) {
           id="hero-avatar-wrapper"
         >
           <div className="relative aspect-square w-full max-w-[260px] md:max-w-none rounded-sm border border-neutral-800 bg-neutral-900 group overflow-hidden">
-            <img
-              src={profile.avatarUrl}
-              alt={profile.name}
-              referrerPolicy="no-referrer"
-              className="h-full w-full object-cover sketch-effect group-hover:scale-105 transition-transform duration-700"
-            />
+            <picture>
+              {profile.avatarUrl?.startsWith('/assets/') && (
+                <source
+                  srcSet={profile.avatarUrl.replace(/\.(jpe?g|png)$/i, '.webp')}
+                  type="image/webp"
+                />
+              )}
+              <img
+                src={profile.avatarUrl}
+                alt={profile.name}
+                referrerPolicy="no-referrer"
+                className="h-full w-full object-cover sketch-effect group-hover:scale-105 transition-transform duration-700"
+                decoding="async"
+                loading="eager"
+              />
+            </picture>
             {/* Artistic fine-mesh scanline noise overlay */}
             <div className="absolute inset-0 bg-[radial-gradient(#1a1a1a_1px,transparent_1px)] [background-size:16px_16px] mix-blend-overlay opacity-30 pointer-events-none" />
           </div>

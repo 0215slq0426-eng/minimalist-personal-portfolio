@@ -76,13 +76,22 @@ export default function ProjectGrid({ projects, onSelectProject }: ProjectGridPr
           >
             {/* Image Frame（保留完整画面，不裁切；高度随图片而变化） */}
             <div className="relative w-full overflow-hidden bg-neutral-950 border border-neutral-900 rounded-sm">
-              <img
-                src={project.imageUrl}
-                alt={project.title}
-                referrerPolicy="no-referrer"
-                className="w-full h-auto object-contain transition-transform duration-700 ease-out group-hover:scale-[1.01]"
-                loading="lazy"
-              />
+              <picture>
+                {project.imageUrl?.startsWith('/assets/') && (
+                  <source
+                    srcSet={project.imageUrl.replace(/\.(jpe?g|png)$/i, '.webp')}
+                    type="image/webp"
+                  />
+                )}
+                <img
+                  src={project.imageUrl}
+                  alt={project.title}
+                  referrerPolicy="no-referrer"
+                  className="w-full h-auto object-contain transition-transform duration-700 ease-out group-hover:scale-[1.01]"
+                  loading="lazy"
+                  decoding="async"
+                />
+              </picture>
 
               {/* Grid Overlay Detail */}
               <div className="absolute inset-0 bg-neutral-950/12 group-hover:bg-neutral-950/0 transition-colors duration-400" />
